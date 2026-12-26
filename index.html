@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme:dark)">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<title>АвтоЖурнал</title>
+<style>
+:root{--bg:#f2f2f7;--card:rgba(255,255,255,.86);--solid:#fff;--in:rgba(118,118,128,.12);--txt:#000;--sub:#8e8e93;--brd:rgba(60,60,67,.12);--blue:#007aff;--cyan:#32ade6;--ora:#ff9500;--yel:#ffcc00;--grn:#34c759;--red:#ff3b30;--pur:#af52de;--sh:0 8px 28px rgba(0,0,0,.06);--sp:cubic-bezier(.32,.72,0,1)}
+@media(prefers-color-scheme:dark){:root{--bg:#000;--card:rgba(28,28,30,.86);--solid:#1c1c1e;--in:rgba(118,118,128,.24);--txt:#fff;--sub:#98989d;--brd:rgba(84,84,88,.36);--blue:#0a84ff;--cyan:#64d2ff;--ora:#ff9f0a;--yel:#ffd60a;--grn:#30d158;--red:#ff453a;--pur:#bf5af2;--sh:0 8px 32px rgba(0,0,0,.45)}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;padding:calc(env(safe-area-inset-top)+12px) 16px calc(env(safe-area-inset-bottom)+32px);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;background:var(--bg);color:var(--txt);display:flex;justify-content:center}
+.app{width:100%;max-width:440px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+h1{margin:0;font-size:30px;font-weight:700;letter-spacing:-.6px}
+.sub-odo{font-size:13px;font-weight:600;color:var(--sub);margin-top:2px;font-variant-numeric:tabular-nums}
+.pill{background:var(--card);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:.5px solid var(--brd);color:var(--blue);font-size:14px;font-weight:600;padding:8px 14px;border-radius:20px;cursor:pointer;transition:transform .2s var(--sp)}
+.pill:active{transform:scale(.92)}
+.seg{display:flex;background:var(--in);padding:3px;border-radius:14px;margin-bottom:16px}
+.seg button{flex:1;border:none;background:transparent;color:var(--txt);font-size:13px;font-weight:600;padding:8px 4px;border-radius:11px;cursor:pointer;transition:background .25s var(--sp)}
+.seg button.active{background:var(--solid);box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.card{background:var(--card);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:.5px solid var(--brd);border-radius:22px;padding:18px;margin-bottom:16px;box-shadow:var(--sh);animation:up .35s var(--sp) both}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.cats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.chip{background:var(--in);border:1.5px solid transparent;border-radius:14px;padding:10px 6px;text-align:center;cursor:pointer;transition:transform .2s var(--sp),border-color .2s}
+.chip:active{transform:scale(.94)}
+.chip.active{background:var(--solid);border-color:var(--blue);box-shadow:0 4px 12px rgba(0,122,255,.14)}
+.chip span{display:block}.chip .i{font-size:20px;margin-bottom:3px}.chip .n{font-size:12px;font-weight:600}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fld{margin-bottom:13px}
+.fh{display:flex;justify-content:space-between;margin-bottom:5px;font-size:13px;color:var(--sub);font-weight:500}
+.fh b{color:var(--blue);font-size:11px}
+.inp{width:100%;background:var(--in);border:1.5px solid transparent;border-radius:14px;padding:11px 13px;font-size:17px;font-weight:600;color:var(--txt);font-family:inherit;outline:none}
+.inp:focus{border-color:var(--blue);background:var(--solid)}
+.fbox{background:var(--in);border-radius:16px;padding:12px;margin-bottom:13px}
+.fmet{display:flex;justify-content:space-between;font-size:12px;color:var(--sub);margin-top:8px;padding-top:8px;border-top:.5px solid var(--brd)}
+.fmet b{color:var(--txt)}
+.trow{display:flex;align-items:center;justify-content:space-between;margin-top:8px;font-size:13px;font-weight:500}
+.sbox{display:none;background:rgba(52,199,89,.12);border:.5px solid rgba(52,199,89,.35);border-radius:14px;padding:11px 13px;margin-bottom:13px}
+.sbox label{font-size:12px;font-weight:600;color:var(--grn);display:block;margin-bottom:6px}
+.sel{width:100%;background:var(--solid);color:var(--txt);border:.5px solid var(--brd);border-radius:11px;padding:9px 12px;font-size:14px;font-weight:600;font-family:inherit}
+.warn{display:none;background:rgba(255,149,0,.15);border:.5px solid rgba(255,149,0,.45);color:var(--ora);border-radius:14px;padding:10px 12px;font-size:13px;font-weight:600;margin-bottom:12px;line-height:1.35}
+.brow{display:flex;gap:10px}
+.bsave{flex:1;background:var(--blue);color:#fff;border:none;border-radius:15px;padding:14px;font-size:16px;font-weight:600;cursor:pointer;transition:transform .2s var(--sp)}
+.bsave:active{transform:scale(.96)}
+.bcanc{display:none;background:var(--in);color:var(--red);border:none;border-radius:15px;padding:0 14px;font-size:14px;font-weight:600;cursor:pointer}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.kpi{background:var(--card);border:.5px solid var(--brd);border-radius:18px;padding:12px 6px;text-align:center;box-shadow:var(--sh);cursor:pointer;transition:transform .15s var(--sp)}
+.kpi:active{transform:scale(.95)}
+.kval{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums;margin-bottom:2px}
+.klbl{font-size:11px;color:var(--sub);font-weight:500}
+.ksub{font-size:10px;color:var(--blue);font-weight:600;margin-top:2px}
+.ml-box{background:linear-gradient(135deg,rgba(10,132,255,.12),rgba(175,82,222,.12));border:.5px solid rgba(10,132,255,.28);border-radius:18px;padding:14px;margin-bottom:16px}
+.ml-head{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;color:var(--blue);margin-bottom:6px}
+.ml-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px;color:var(--sub)}
+.ml-grid b{display:block;font-size:15px;color:var(--txt);margin-top:1px}
+.mitem{padding:12px 0;border-bottom:.5px solid var(--brd)}.mitem:last-child{border:none;padding-bottom:0}
+.mtop{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
+.mtitle{font-size:15px;font-weight:600}.mrem{font-size:13px;font-weight:700}
+.mdate{font-size:12px;color:var(--blue);font-weight:600;margin-bottom:6px}
+.ptrack{height:8px;background:var(--in);border-radius:6px;overflow:hidden}
+.pfill{height:100%;border-radius:6px;transition:width .5s var(--sp)}
+.msub{display:flex;justify-content:space-between;font-size:11px;color:var(--sub);margin-top:5px}
+.breset{background:none;border:none;color:var(--blue);font-size:11px;font-weight:600;padding:0;cursor:pointer}
+.btrack{height:9px;border-radius:6px;background:var(--in);overflow:hidden;display:flex;margin:10px 0 12px;gap:2px}
+.bseg{height:100%;transition:width .4s var(--sp)}
+.lgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;font-size:12px;margin-bottom:14px}
+.litem{display:flex;justify-content:space-between;color:var(--sub)}.litem b{color:var(--txt)}
+.cwrap{padding:12px;background:var(--in);border-radius:16px;margin-bottom:14px}
+.cbars{display:flex;align-items:flex-end;gap:8px;height:100px;padding-top:16px}
+.ccol{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end}
+.cval{font-size:10px;color:var(--sub);margin-bottom:4px;font-weight:600}
+.cbar{width:100%;max-width:28px;background:var(--blue);border-radius:7px 7px 4px 4px;min-height:6px;transition:height .5s var(--sp)}
+.clbl{font-size:11px;color:var(--sub);margin-top:6px}
+.frow{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:6px;scrollbar-width:none}.frow::-webkit-scrollbar{display:none}
+.fchip{background:var(--in);border:none;color:var(--sub);font-size:12px;font-weight:600;padding:6px 12px;border-radius:14px;white-space:nowrap;cursor:pointer}
+.fchip.active{background:var(--blue);color:#fff}
+.hitem{display:flex;justify-content:space-between;align-items:center;padding:11px 6px;margin:0 -6px;border-radius:14px;border-bottom:.5px solid var(--brd);cursor:pointer}
+.hitem:active{background:var(--in)}.hitem:last-child{border:none}
+.hleft{display:flex;gap:10px;align-items:flex-start;flex:1;min-width:0}
+.hico{width:36px;height:36px;border-radius:11px;background:var(--in);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.hinfo{min-width:0;flex:1}.htitle{font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.hbadge{font-size:11px;font-weight:700;padding:1px 6px;border-radius:6px;background:rgba(255,149,0,.15);color:var(--ora)}.hsub{font-size:12px;color:var(--sub);margin-top:2px}.hnote{font-size:11px;color:var(--blue);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hright{display:flex;align-items:center;gap:8px;margin-left:8px}.hsum{font-size:15px;font-weight:700}
+.bdel{width:25px;height:25px;border-radius:50%;border:none;background:rgba(255,59,48,.12);color:var(--red);font-size:12px;font-weight:700;cursor:pointer}
+.iogrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.bsec{background:var(--in);color:var(--blue);border:none;border-radius:12px;padding:11px;font-size:13px;font-weight:600;cursor:pointer}
+.back{position:fixed;inset:0;background:rgba(0,0,0,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .3s;z-index:100;display:flex;align-items:flex-end;justify-content:center}
+.back.open{opacity:1;pointer-events:auto}
+.sheet{width:100%;max-width:460px;max-height:86vh;overflow-y:auto;background:var(--solid);border-radius:26px 26px 0 0;padding:12px 20px calc(env(safe-area-inset-bottom)+24px);transform:translateY(100%);transition:transform .4s var(--sp)}
+.back.open .sheet{transform:translateY(0)}
+.grab{width:38px;height:5px;border-radius:3px;background:var(--sub);opacity:.35;margin:0 auto 14px}
+.erow{background:var(--in);border-radius:14px;padding:10px 12px;margin-bottom:10px}
+.etop{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:14px;font-weight:600}
+.toast{position:fixed;top:calc(env(safe-area-inset-top)+12px);left:50%;transform:translate(-50%,-80px);background:var(--solid);border:.5px solid var(--brd);box-shadow:var(--sh);padding:10px 18px;border-radius:24px;font-size:14px;font-weight:600;z-index:200;transition:transform .4s var(--sp)}
+.toast.show{transform:translate(-50%,0)}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="toast" id="toast">Готово</div>
+<div class="app">
+  <div class="top">
+    <div>
+      <h1 id="carTitle">АвтоЖурнал</h1>
+      <div class="sub-odo" id="odoHeader">Пробег: 0 км • Дизель</div>
+    </div>
+    <button class="pill" onclick="openSettings()">⚙️ Авто и ТО</button>
+  </div>
+
+  <div class="seg">
+    <button id="tAdd" class="active" onclick="tab('Add')">Расход</button>
+    <button id="tTo" onclick="tab('To')">Ресурс ТО</button>
+    <button id="tStat" onclick="tab('Stat')">История</button>
+  </div>
+
+  <div id="vAdd">
+    <div class="card">
+      <div class="cats" id="catGrid"></div>
+      <div class="r2">
+        <div class="fld">
+          <div class="fh"><span>Дата</span></div>
+          <input type="date" class="inp" id="inDate" onchange="onForm()">
+        </div>
+        <div class="fld">
+          <div class="fh"><span>Пробег (км)</span><b id="hintOdo"></b></div>
+          <input type="text" inputmode="numeric" class="inp" id="inOdo" placeholder="135000" oninput="onForm()">
+        </div>
+      </div>
+
+      <div class="fbox" id="fuelBox">
+        <div class="r2">
+          <div class="fld" style="margin:0"><div class="fh"><span>Дизель (л)</span></div><input type="text" inputmode="decimal" class="inp" id="inL" placeholder="45.0" oninput="fuelCalc('l')"></div>
+          <div class="fld" style="margin:0"><div class="fh"><span>Цена/л (₽)</span></div><input type="text" inputmode="decimal" class="inp" id="inP" placeholder="68.50" oninput="fuelCalc('p')"></div>
+        </div>
+        <div class="trow"><span>До полного бака</span><input type="checkbox" id="inFull" checked style="width:20px;height:20px;accent-color:var(--blue)" onchange="onForm()"></div>
+        <div class="fmet"><span>Расход: <b id="liveCons">—</b></span><span>1 км ДТ: <b id="liveKm">—</b></span></div>
+      </div>
+
+      <div class="sbox" id="srvBox">
+        <label>Сбросить счетчик регламента ТО:</label>
+        <select class="sel" id="inSrv"></select>
+      </div>
+
+      <div class="fld">
+        <div class="fh"><span>Итоговая сумма (₽)</span></div>
+        <input type="text" inputmode="decimal" class="inp" id="inSum" placeholder="0.00" style="font-size:22px;color:var(--blue)" oninput="fuelCalc('s')">
+      </div>
+
+      <div class="fld" style="margin-bottom:14px">
+        <div class="fh"><span>Заметка (необязательно)</span></div>
+        <input type="text" class="inp" id="inNote" style="font-size:15px;font-weight:500">
+      </div>
+
+      <div class="warn" id="odoWarn"></div>
+      <div class="warn" id="anomWarn"></div>
+
+      <div class="brow">
+        <button class="bsave" id="btnSave" onclick="saveRec()">Сохранить запись</button>
+        <button class="bcanc" id="btnCanc" onclick="cancelEdit()">Отмена</button>
+      </div>
+    </div>
+
+    <div class="ml-box">
+      <div class="ml-head"><span>🧠 Прогноз и статистика</span><span id="mlPace">~0 км/день</span></div>
+      <div class="ml-grid">
+        <div>Бюджет след. месяца<b id="mlBudget">—</b></div>
+        <div>Норма расхода ДТ<b id="mlNorm">—</b></div>
+      </div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi" onclick="tab('Stat')"><div class="kval" id="kTot">0 ₽</div><div class="klbl">Всего затрат</div><div class="ksub" id="kTotYear"></div></div>
+      <div class="kpi"><div class="kval" id="kCons">—</div><div class="klbl">Средний л/100</div><div class="ksub" id="kFuelKm"></div></div>
+      <div class="kpi" onclick="toggleKmMode()"><div class="kval" id="kKm">—</div><div class="klbl" id="kKmLbl">Топливо ₽/км</div><div class="ksub" id="kKmSub">нажмите для смены</div></div>
+    </div>
+  </div>
+
+  <div id="vTo" class="hidden">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <strong style="font-size:18px">Бортжурнал регламента ТО</strong>
+        <button class="pill" style="padding:5px 11px;font-size:12px" onclick="openSettings()">+ Интервал</button>
+      </div>
+      <div style="font-size:12px;color:var(--sub);margin-bottom:10px" id="toSub"></div>
+      <div id="maintList"></div>
+    </div>
+  </div>
+
+  <div id="vStat" class="hidden">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <strong style="font-size:18px">Структура и динамика</strong>
+        <button class="pill" style="color:var(--red);padding:5px 10px;font-size:12px" onclick="clearAll()">Очистить</button>
+      </div>
+      <div class="frow" id="yearRow"></div>
+      <div style="font-size:13px;color:var(--sub);margin-top:2px" id="statSub">Нет записей</div>
+      <div class="btrack" id="barTrack"></div>
+      <div class="lgrid" id="catLeg"></div>
+      <div class="cwrap"><div class="cbars" id="mChart"></div></div>
+      <div class="frow" id="fRow"></div>
+      <div id="hList"></div>
+      <div class="iogrid">
+        <button class="bsec" onclick="exportCSV()">📊 В Excel / Файлы</button>
+        <button class="bsec" onclick="document.getElementById('csvIn').click()">📂 Импорт CSV</button>
+      </div>
+      <input type="file" id="csvIn" accept=".csv,text/csv" style="display:none" onchange="importCSV(event)">
+    </div>
+  </div>
+</div>
+
+<div class="back" id="sheetBack" onclick="if(event.target===this)closeSettings()">
+  <div class="sheet">
+    <div class="grab"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <strong style="font-size:20px">Автомобиль и регламент</strong>
+      <button class="pill" onclick="closeSettings()">Готово</button>
+    </div>
+    <div class="r2">
+      <div class="fld"><div class="fh"><span>Название авто</span></div><input type="text" class="inp" id="sName" style="font-size:15px"></div>
+      <div class="fld"><div class="fh"><span>Текущий пробег</span></div><input type="text" inputmode="numeric" class="inp" id="sOdo" style="font-size:15px"></div>
+    </div>
+    <div style="font-size:14px;font-weight:700;margin:6px 0 10px">Интервалы замены (км)</div>
+    <div id="intEd"></div>
+    <div style="display:flex;gap:8px;margin:8px 0 14px">
+      <input type="text" class="inp" id="nIntN" placeholder="Новый узел" style="font-size:14px;padding:9px 11px">
+      <input type="text" inputmode="numeric" class="inp" id="nIntS" placeholder="Км" style="width:90px;font-size:14px;padding:9px 11px">
+      <button class="pill" onclick="addInt()">+</button>
+    </div>
+    <button class="bsave" style="width:100%" onclick="saveSettings()">Сохранить настройки</button>
+  </div>
+</div>
+
+<script>
+const CATS=[
+  {id:'fuel',n:'Дизель',i:'⛽️',c:'var(--ora)',p:'Например: Лукойл, до полного'},
+  {id:'service',n:'ТО и сервис',i:'🔧',c:'var(--grn)',p:'Например: замена масла и фильтров'},
+  {id:'parts',n:'Запчасти',i:'⚙️',c:'var(--blue)',p:'Например: колодки, рычаги, подвеска'},
+  {id:'docs',n:'Страховка/Налог',i:'🛡',c:'var(--pur)',p:'Например: ОСАГО, налог, парковка'},
+  {id:'care',n:'Мойка/Шины',i:'💧',c:'var(--cyan)',p:'Например: мойка, шиномонтаж'},
+  {id:'other',n:'Прочее',i:'📦',c:'var(--yel)',p:'Краткое описание (по желанию)'}
+];
+const MOS=['Янв','Фев','Мар','Апр','Май','Июн','Июл','Авг','Сен','Окт','Ноя','Дек'];
+let S={
+  carName:'АвтоЖурнал',odometer:0,baseOdometer:0,lastFuelPrice:68.5,
+  intervals:[
+    {id:'eng_oil',name:'Масло ДВС и масляный фильтр',interval:8000,lastOdo:0,baseOdo:0},
+    {id:'air_cab',name:'Воздушный и салонный фильтры',interval:15000,lastOdo:0,baseOdo:0},
+    {id:'fuel_flt',name:'Топливный фильтр (Дизель)',interval:25000,lastOdo:0,baseOdo:0},
+    {id:'atf_oil',name:'Масло АКПП / раздатка / редукторы',interval:60000,lastOdo:0,baseOdo:0},
+    {id:'brakes',name:'Тормозные колодки / диски',interval:40000,lastOdo:0,baseOdo:0}
+  ],
+  records:[]
+};
+let cat='fuel',flt='all',yrFlt='all',edId=null,kmAllMode=false,sumManual=false;
+
+const num=v=>{if(typeof v==='number')return isNaN(v)?0:Math.max(0,v);if(!v)return 0;const c=String(v).replace(/[\s  ]/g,'').replace(/,/g,'.').replace(/[^0-9.]/g,'');const p=c.split('.');const n=parseFloat(p.length>2?p[0]+'.'+p.slice(1).join(''):c);return isNaN(n)?0:Math.max(0,n)};
+const esc=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const toast=m=>{const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)};
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const isWinter=dStr=>{const m=Number((dStr||today()).split('-')[1]);return m>=11||m<=3};
+
+function saveS(){
+  try{localStorage.setItem('autojournal_v1',JSON.stringify(S))}catch(e){}
+  try{const r=indexedDB.open('AutoJournalDieselDB',1);r.onupgradeneeded=e=>e.target.result.createObjectStore('store');r.onsuccess=e=>{e.target.result.transaction('store','readwrite').objectStore('store').put(S,'state')}}catch(e){}
+}
+function loadS(){
+  return new Promise(res=>{
+    let ls=null;try{ls=JSON.parse(localStorage.getItem('autojournal_v1'))}catch(e){}
+    try{const r=indexedDB.open('AutoJournalDieselDB',1);r.onupgradeneeded=e=>e.target.result.createObjectStore('store');r.onsuccess=e=>{const g=e.target.result.transaction('store','readonly').objectStore('store').get('state');g.onsuccess=()=>res(g.result||ls);g.onerror=()=>res(ls)};r.onerror=()=>res(ls)}catch(e){res(ls)}
+  });
+}
+
+function syncDerivedState(){
+  const maxRecOdo=S.records.reduce((m,r)=>Math.max(m,r.odo||0),0);
+  S.odometer=Math.max(S.baseOdometer||0,maxRecOdo);
+  S.intervals.forEach(it=>{
+    const linkedMax=S.records.filter(r=>r.cat==='service'&&r.serviceId===it.id&&r.odo>0).reduce((m,r)=>Math.max(m,r.odo),0);
+    it.lastOdo=Math.max(it.baseOdo||0,linkedMax);
+  });
+}
+
+function tab(t){
+  ['Add','To','Stat'].forEach(x=>{
+    document.getElementById('t'+x).classList.toggle('active',x===t);
+    document.getElementById('v'+x).classList.toggle('hidden',x!==t);
+  });
+  if(t==='To')renderTO();
+  if(t==='Stat')renderStat();
+}
+
+function toggleKmMode(){kmAllMode=!kmAllMode;computeKPIs()}
+
+function renderCats(){
+  document.getElementById('catGrid').innerHTML=CATS.map(c=>`<div class="chip ${c.id===cat?'active':''}" onclick="cat='${c.id}';renderCats()"><span class="i">${c.i}</span><span class="n">${c.n}</span></div>`).join('');
+  const co=CATS.find(c=>c.id===cat);
+  document.getElementById('inNote').placeholder=co.p;
+  document.getElementById('fuelBox').classList.toggle('hidden',cat!=='fuel');
+  document.getElementById('srvBox').style.display=cat==='service'?'block':'none';
+  if(cat==='service'){
+    const sel=document.getElementById('inSrv'),pv=sel.value;
+    sel.innerHTML='<option value="">Не сбрасывать (просто запись расхода)</option>'+S.intervals.map(i=>`<option value="${i.id}">Заменено: ${esc(i.name)}</option>`).join('');
+    sel.value=pv;
+  }
+  onForm();
+}
+
+function fuelCalc(src){
+  const l=num(document.getElementById('inL').value),p=num(document.getElementById('inP').value),s=num(document.getElementById('inSum').value);
+  if(cat==='fuel'){
+    if(src==='p'){
+      sumManual=false;
+      if(l>0&&p>0)document.getElementById('inSum').value=(l*p).toFixed(2);
+    }else if(src==='l'){
+      if(sumManual&&s>0&&l>0)document.getElementById('inP').value=(s/l).toFixed(2);
+      else if(l>0&&p>0)document.getElementById('inSum').value=(l*p).toFixed(2);
+    }else if(src==='s'){
+      sumManual=s>0;
+      if(s>0&&l>0)document.getElementById('inP').value=(s/l).toFixed(2);
+      else if(s>0&&p>0&&!document.getElementById('inL').value)document.getElementById('inL').value=(s/p).toFixed(2);
+    }
+  }
+  onForm();
+}
+
+function getFuelSegments(excludeEd=true){
+  const fuels=S.records.filter(r=>r.cat==='fuel'&&(!excludeEd||r.id!==edId)&&r.odo>0).sort((a,b)=>a.odo-b.odo||a.date.localeCompare(b.date));
+  const fulls=fuels.filter(r=>r.fullTank);
+  const segs=[];
+  for(let i=1;i<fulls.length;i++){
+    const a=fulls[i-1],b=fulls[i],dist=b.odo-a.odo;
+    if(dist<=0)continue;
+    const sub=fuels.filter(r=>r.odo>a.odo&&r.odo<=b.odo);
+    const lit=sub.reduce((s,r)=>s+(r.liters||0),0);
+    const rub=sub.reduce((s,r)=>s+(r.sum||0),0);
+    if(lit>0)segs.push({id:b.id,cons:(lit/dist)*100,winter:isWinter(b.date),dist,lit,rub,odo:b.odo});
+  }
+  return segs;
+}
+
+function getDailyPace(){
+  const pts=S.records.filter(r=>r.odo>0&&r.date).map(r=>({t:new Date(r.date).getTime(),o:r.odo})).sort((a,b)=>a.t-b.t||a.o-b.o);
+  if(pts.length<2)return 0;
+  const last=pts[pts.length-1];
+  const recent=pts.filter(p=>last.t-p.t<=180*864e5);
+  const base=recent.length>=2?recent[0]:pts[0];
+  const days=(last.t-base.t)/864e5;
+  const dist=last.o-base.o;
+  return days>=3&&dist>0?dist/days:0;
+}
+
+function runML(){
+  const segs=getFuelSegments(true);
+  const wCur=isWinter(document.getElementById('inDate').value);
+  const seasonSegs=segs.filter(s=>s.winter===wCur);
+  const pool=seasonSegs.length>=2?seasonSegs:segs;
+  const normCons=pool.length?pool.reduce((s,x)=>s+x.cons,0)/pool.length:0;
+
+  const pace=getDailyPace();
+  document.getElementById('mlPace').textContent=pace>0?`~${Math.round(pace)} км/день`:'мало данных';
+  document.getElementById('mlNorm').textContent=normCons>0?`${normCons.toFixed(1)} л (${wCur?'зима':'лето'})`:'нужны 2 полных бака';
+
+  const byM={};
+  S.records.forEach(r=>{const k=r.date.slice(0,7);byM[k]=(byM[k]||0)+r.sum});
+  const mKeys=Object.keys(byM).sort().slice(-6);
+  if(mKeys.length>=1){
+    let wSum=0,wTot=0;
+    mKeys.forEach((k,i)=>{const w=i+1;wSum+=byM[k]*w;wTot+=w});
+    document.getElementById('mlBudget').textContent=`~${Math.round(wSum/wTot).toLocaleString('ru-RU')} ₽`;
+  }else{
+    document.getElementById('mlBudget').textContent='—';
+  }
+  return {normCons,pool,wCur,pace};
+}
+
+function onForm(){
+  const ml=runML();
+  const odoWarn=document.getElementById('odoWarn');
+  const warn=document.getElementById('anomWarn');
+  odoWarn.style.display='none';
+  warn.style.display='none';
+
+  const date=document.getElementById('inDate').value||today();
+  const odo=Math.round(num(document.getElementById('inOdo').value));
+
+  if(odo>0){
+    const prevByDate=S.records.filter(r=>r.id!==edId&&r.odo>0&&r.date<=date).sort((a,b)=>b.date.localeCompare(a.date)||b.odo-a.odo)[0];
+    const refOdo=prevByDate?prevByDate.odo:(!edId?S.odometer:0);
+    if(refOdo>0&&odo<refOdo){
+      odoWarn.textContent=`⚠️ Проверьте пробег: введено ${odo.toLocaleString('ru-RU')} км, что меньше предыдущего значения (${refOdo.toLocaleString('ru-RU')} км).`;
+      odoWarn.style.display='block';
+    }
+  }
+
+  if(cat!=='fuel'){document.getElementById('liveCons').textContent='—';document.getElementById('liveKm').textContent='—';return;}
+
+  const lit=num(document.getElementById('inL').value),sum=num(document.getElementById('inSum').value),full=document.getElementById('inFull').checked;
+  const prev=S.records.filter(r=>r.cat==='fuel'&&r.id!==edId&&r.odo>0&&r.odo<odo&&r.fullTank).sort((a,b)=>b.odo-a.odo)[0];
+
+  if(prev&&odo>prev.odo&&lit>0&&full){
+    const parts=S.records.filter(r=>r.cat==='fuel'&&r.id!==edId&&r.odo>prev.odo&&r.odo<odo&&!r.fullTank);
+    const tLit=lit+parts.reduce((s,r)=>s+(r.liters||0),0);
+    const tRub=sum+parts.reduce((s,r)=>s+(r.sum||0),0);
+    const dist=odo-prev.odo,cons=(tLit/dist)*100,cKm=tRub/dist;
+    document.getElementById('liveCons').textContent=`${cons.toFixed(1)} л/100км`;
+    document.getElementById('liveKm').textContent=`${cKm.toFixed(2)} ₽/км`;
+
+    if(ml.normCons>0){
+      const std=ml.pool.length>=2?Math.sqrt(ml.pool.reduce((s,x)=>s+Math.pow(x.cons-ml.normCons,2),0)/ml.pool.length):0;
+      const thresh=ml.normCons+Math.max(1.3,std*1.6);
+      if(cons>thresh){
+        warn.textContent=`⚠️ Расход ${cons.toFixed(1)} л/100км выше вашей сезонной нормы (${ml.normCons.toFixed(1)} л). Проверьте давление в шинах, фильтры или форсунки/ЕГР.`;
+        warn.style.display='block';
+      }
+    }
+  }else{
+    document.getElementById('liveCons').textContent='—';
+    document.getElementById('liveKm').textContent='—';
+  }
+}
+
+function saveRec(){
+  const date=document.getElementById('inDate').value||today();
+  const odo=Math.round(num(document.getElementById('inOdo').value));
+  const sum=num(document.getElementById('inSum').value);
+  const liters=cat==='fuel'?num(document.getElementById('inL').value):0;
+  const priceL=cat==='fuel'?num(document.getElementById('inP').value):0;
+  const fullTank=cat==='fuel'?document.getElementById('inFull').checked:false;
+  const note=document.getElementById('inNote').value.trim();
+  const serviceId=cat==='service'?document.getElementById('inSrv').value:'';
+
+  if(sum<=0&&liters<=0){toast('Укажите сумму расхода');return;}
+  if(cat==='fuel'&&fullTank&&odo<=0){toast('Укажите пробег для полного бака');return;}
+
+  if(odo>0){
+    const prevByDate=S.records.filter(r=>r.id!==edId&&r.odo>0&&r.date<=date).sort((a,b)=>b.date.localeCompare(a.date)||b.odo-a.odo)[0];
+    const refOdo=prevByDate?prevByDate.odo:(!edId?S.odometer:0);
+    if(refOdo>0&&odo<refOdo){
+      if(!confirm(`Введенный пробег (${odo.toLocaleString('ru-RU')} км) меньше предыдущего (${refOdo.toLocaleString('ru-RU')} км). Сохранить всё равно?`))return;
+    }
+  }
+
+  if(edId)S.records=S.records.filter(r=>r.id!==edId);
+
+  S.records.push({id:edId||String(Date.now()),date,cat,odo,sum,liters,priceL,fullTank,note,serviceId});
+  S.records.sort((a,b)=>b.date.localeCompare(a.date)||b.odo-a.odo);
+  if(cat==='fuel'&&priceL>0)S.lastFuelPrice=priceL;
+  syncDerivedState();
+
+  edId=null;sumManual=false;
+  document.getElementById('btnSave').textContent='Сохранить запись';
+  document.getElementById('btnCanc').style.display='none';
+  document.getElementById('inL').value='';
+  document.getElementById('inSum').value='';
+  document.getElementById('inNote').value='';
+  document.getElementById('inOdo').value=S.odometer>0?S.odometer:'';
+  if(document.getElementById('inSrv'))document.getElementById('inSrv').value='';
+
+  saveS();refresh();toast('Запись сохранена');
+}
+
+function editRec(id){
+  const r=S.records.find(x=>x.id===id);if(!r)return;
+  edId=r.id;sumManual=false;cat=r.cat;renderCats();
+  document.getElementById('inDate').value=r.date;
+  document.getElementById('inOdo').value=r.odo||'';
+  document.getElementById('inSum').value=r.sum||'';
+  document.getElementById('inNote').value=r.note||'';
+  if(r.cat==='fuel'){
+    document.getElementById('inL').value=r.liters||'';
+    document.getElementById('inP').value=r.priceL||S.lastFuelPrice;
+    document.getElementById('inFull').checked=r.fullTank!==false;
+  }
+  if(r.cat==='service'&&r.serviceId)document.getElementById('inSrv').value=r.serviceId;
+  document.getElementById('btnSave').textContent='Обновить запись';
+  document.getElementById('btnCanc').style.display='block';
+  onForm();tab('Add');window.scrollTo({top:0,behavior:'smooth'});toast('Редактирование');
+}
+
+function cancelEdit(){
+  edId=null;sumManual=false;
+  document.getElementById('btnSave').textContent='Сохранить запись';
+  document.getElementById('btnCanc').style.display='none';
+  document.getElementById('inL').value='';document.getElementById('inSum').value='';document.getElementById('inNote').value='';
+  document.getElementById('inOdo').value=S.odometer>0?S.odometer:'';
+  onForm();
+}
+
+function delRec(e,id){
+  e.stopPropagation();
+  S.records=S.records.filter(r=>r.id!==id);
+  syncDerivedState();
+  saveS();refresh();toast('Удалено');
+}
+function clearAll(){
+  if(!confirm('Удалить всю историю?'))return;
+  S.records=[];syncDerivedState();saveS();refresh();
+}
+
+function computeKPIs(){
+  const tot=S.records.reduce((s,r)=>s+r.sum,0);
+  const curYr=String(new Date().getFullYear());
+  const yrTot=S.records.filter(r=>r.date.startsWith(curYr)).reduce((s,r)=>s+r.sum,0);
+  document.getElementById('kTot').textContent=tot>=1e5?`${(tot/1000).toFixed(0)} тыс ₽`:`${tot.toFixed(0)} ₽`;
+  document.getElementById('kTotYear').textContent=yrTot>0?`${curYr}: ${(yrTot/1000).toFixed(1)}к`:'';
+
+  const segs=getFuelSegments(false);
+  let fuelKm=null;
+  if(segs.length){
+    const tL=segs.reduce((s,x)=>s+x.lit,0),tD=segs.reduce((s,x)=>s+x.dist,0),tR=segs.reduce((s,x)=>s+x.rub,0);
+    document.getElementById('kCons').textContent=tD>0?`${((tL/tD)*100).toFixed(1)} л`:'—';
+    if(tD>0)fuelKm=tR/tD;
+  }else{
+    document.getElementById('kCons').textContent='—';
+  }
+
+  let totalKm=null;
+  const odos=S.records.map(r=>r.odo).filter(o=>o>0).sort((a,b)=>a-b);
+  if(odos.length>=2&&odos[odos.length-1]>odos[0]){
+    const span=odos[odos.length-1]-odos[0],first=odos[0];
+    const spend=S.records.filter(r=>r.odo>first).reduce((s,r)=>s+r.sum,0);
+    totalKm=spend/span;
+  }
+
+  if(kmAllMode){
+    document.getElementById('kKmLbl').textContent='Всего ₽/км';
+    document.getElementById('kKm').textContent=totalKm!==null?`${totalKm.toFixed(1)} ₽`:'—';
+    document.getElementById('kKmSub').textContent=fuelKm!==null?`ДТ: ${fuelKm.toFixed(1)} ₽/км`:'с учетом ТО';
+  }else{
+    document.getElementById('kKmLbl').textContent='Топливо ₽/км';
+    document.getElementById('kKm').textContent=fuelKm!==null?`${fuelKm.toFixed(2)} ₽`:'—';
+    document.getElementById('kKmSub').textContent=totalKm!==null?`всего: ${totalKm.toFixed(1)} ₽/км`:'по полным бакам';
+  }
+}
+
+function renderTO(){
+  const cur=S.odometer,pace=getDailyPace();
+  document.getElementById('toSub').innerHTML=`Пробег: <b>${cur.toLocaleString('ru-RU')} км</b>${pace>0?` • Темп: <b>~${Math.round(pace)} км/день</b>`:''}`;
+  document.getElementById('maintList').innerHTML=S.intervals.map(it=>{
+    const drv=Math.max(0,cur-(it.lastOdo||0)),rem=it.interval-drv;
+    const pct=Math.min(100,Math.round((drv/Math.max(1,it.interval))*100));
+    const col=pct>=95?'var(--red)':pct>=80?'var(--ora)':'var(--grn)';
+    const remTxt=rem>=0?`осталось ${rem.toLocaleString('ru-RU')} км`:`перепробег ${Math.abs(rem).toLocaleString('ru-RU')} км!`;
+    let eta='';
+    if(rem>0&&pace>0){
+      const d=new Date(Date.now()+(rem/pace)*864e5);
+      eta=`📅 Прогноз замены: ~${d.toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'})}`;
+    }else if(rem<=0)eta='⚠️ Пора выполнить замену';
+
+    return `<div class="mitem">
+      <div class="mtop"><span class="mtitle">${esc(it.name)}</span><span class="mrem" style="color:${col}">${remTxt}</span></div>
+      ${eta?`<div class="mdate" style="color:${rem<=0?'var(--red)':'var(--blue)'}">${eta}</div>`:''}
+      <div class="ptrack"><div class="pfill" style="width:${pct}%;background:${col}"></div></div>
+      <div class="msub"><span>Замена на ${(it.lastOdo||0).toLocaleString('ru-RU')} км (раз в ${it.interval.toLocaleString('ru-RU')})</span><button class="breset" onclick="resetTO('${it.id}')">Обновить на ${cur.toLocaleString('ru-RU')}</button></div>
+    </div>`;
+  }).join('');
+}
+
+function resetTO(id){
+  const it=S.intervals.find(i=>i.id===id);if(!it)return;
+  if(S.odometer<=0){toast('Укажите пробег в настройках');return;}
+  it.baseOdo=S.odometer;syncDerivedState();saveS();renderTO();toast(`Обновлено на ${S.odometer.toLocaleString('ru-RU')} км`);
+}
+
+function renderStat(){
+  const years=[...new Set(S.records.map(r=>r.date.slice(0,4)))].sort((a,b)=>b.localeCompare(a));
+  if(yrFlt!=='all'&&!years.includes(yrFlt))yrFlt='all';
+  const yrChips=[{id:'all',n:'За всё время'},...years.map(y=>({id:y,n:`${y} год`}))];
+  document.getElementById('yearRow').innerHTML=yrChips.map(y=>`<button class="fchip ${yrFlt===y.id?'active':''}" onclick="yrFlt='${y.id}';renderStat()">${y.n}</button>`).join('');
+
+  const scoped=yrFlt==='all'?S.records:S.records.filter(r=>r.date.startsWith(yrFlt));
+  const tot=scoped.reduce((s,r)=>s+r.sum,0),den=tot>0?tot:1;
+  document.getElementById('statSub').textContent=scoped.length?`Записей: ${scoped.length} • На сумму ${tot.toLocaleString('ru-RU',{maximumFractionDigits:0})} ₽`:'Записей пока нет';
+  document.getElementById('barTrack').innerHTML=CATS.map(c=>{const s=scoped.filter(r=>r.cat===c.id).reduce((a,b)=>a+b.sum,0);return `<div class="bseg" style="width:${s/den*100}%;background:${c.c}"></div>`}).join('');
+  document.getElementById('catLeg').innerHTML=CATS.map(c=>{const s=scoped.filter(r=>r.cat===c.id).reduce((a,b)=>a+b.sum,0);return `<div class="litem"><span>${c.i} ${c.n}</span><b>${s.toFixed(0)} ₽</b></div>`}).join('');
+
+  const byM={};scoped.forEach(r=>{const k=r.date.slice(0,7);byM[k]=(byM[k]||0)+r.sum});
+  const ks=Object.keys(byM).sort().slice(-6),mx=Math.max(...ks.map(k=>byM[k]),1);
+  document.getElementById('mChart').innerHTML=ks.length?ks.map(k=>{
+    const v=byM[k],h=Math.max(8,Math.round(v/mx*100)),m=Number(k.split('-')[1]);
+    return `<div class="ccol"><div class="cval">${(v/1000).toFixed(1)}к</div><div class="cbar" style="height:${h}%"></div><div class="clbl">${MOS[m-1]}</div></div>`;
+  }).join(''):'<div style="width:100%;text-align:center;color:var(--sub);font-size:12px;align-self:center">График появится после записей</div>';
+
+  const fs=[{id:'all',n:'Все'},...CATS.map(c=>({id:c.id,n:`${c.i} ${c.n}`}))];
+  document.getElementById('fRow').innerHTML=fs.map(f=>`<button class="fchip ${flt===f.id?'active':''}" onclick="flt='${f.id}';renderStat()">${f.n}</button>`).join('');
+
+  const segMap={};
+  getFuelSegments(false).forEach(s=>{segMap[s.id]=s.cons});
+
+  const list=flt==='all'?scoped:scoped.filter(r=>r.cat===flt);
+  document.getElementById('hList').innerHTML=list.map(r=>{
+    const c=CATS.find(x=>x.id===r.cat)||CATS[5];
+    const sub=[r.date.split('-').reverse().join('.')];
+    if(r.odo>0)sub.push(`${r.odo.toLocaleString('ru-RU')} км`);
+    if(r.cat==='fuel'&&r.liters>0)sub.push(`${r.liters} л × ${r.priceL} ₽`);
+    const badge=r.cat==='fuel'&&segMap[r.id]?`<span class="hbadge">${segMap[r.id].toFixed(1)} л/100</span>`:'';
+    return `<div class="hitem" onclick="editRec('${r.id}')"><div class="hleft"><div class="hico">${c.i}</div><div class="hinfo"><div class="htitle">${c.n}${badge}</div><div class="hsub">${sub.join(' • ')}</div>${r.note?`<div class="hnote">${esc(r.note)}</div>`:''}</div></div><div class="hright"><span class="hsum">${r.sum.toFixed(0)} ₽</span><button class="bdel" onclick="delRec(event,'${r.id}')">✕</button></div></div>`;
+  }).join('');
+}
+
+function exportCSV(){
+  if(!S.records.length){toast('Нет записей');return;}
+  const h=['Дата','Категория','Пробег (км)','Литры ДТ','Цена/л (руб)','Полный бак','Сумма (руб)','Заметка','Код ТО'];
+  const rows=S.records.map(r=>{const c=CATS.find(x=>x.id===r.cat);return[r.date,c?c.n:r.cat,r.odo||0,r.liters?String(r.liters).replace('.',','):'',r.priceL?String(r.priceL).replace('.',','):'',r.cat==='fuel'?(r.fullTank?'Да':'Нет'):'',r.sum.toFixed(2).replace('.',','),(r.note||'').replace(/[;
+]+/g,' '),r.serviceId||'']});
+  const csv='﻿'+[h,...rows].map(x=>x.join(';')).join('
+');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),file=new File([blob],'autojournal.csv',{type:'text/csv'});
+  if(navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file],title:'АвтоЖурнал'}).catch(()=>{});
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='autojournal.csv';a.click();}
+}
+
+function importCSV(ev){
+  const f=ev.target.files[0];if(!f)return;
+  const rd=new FileReader();
+  rd.onload=e=>{
+    const ls=e.target.result.replace(/^﻿/,'').split(/?
+/).filter(Boolean);
+    let cnt=0,skip=0;
+    const existKeys=new Set(S.records.map(r=>`${r.date}|${r.cat}|${r.odo}|${r.sum.toFixed(2)}`));
+    for(let i=1;i<ls.length;i++){
+      const c=ls[i].split(';');if(c.length<7)continue;
+      const date=c[0].trim();if(!/^\d{4}-\d{2}-\d{2}$/.test(date))continue;
+      const fc=CATS.find(x=>x.n.toLowerCase()===c[1].trim().toLowerCase());
+      const catId=fc?fc.id:'other';
+      const odo=Math.round(num(c[2]));
+      const sum=num(c[6]);
+      const key=`${date}|${catId}|${odo}|${sum.toFixed(2)}`;
+      if(existKeys.has(key)){skip++;continue;}
+      existKeys.add(key);
+      S.records.push({id:String(Date.now()+i),date,cat:catId,odo,liters:num(c[3]),priceL:num(c[4]),fullTank:c[5].trim().toLowerCase()!=='нет',sum,note:(c[7]||'').trim(),serviceId:(c[8]||'').trim()});
+      cnt++;
+    }
+    S.records.sort((a,b)=>b.date.localeCompare(a.date)||b.odo-a.odo);
+    syncDerivedState();saveS();refresh();
+    toast(skip>0?`Добавлено: ${cnt}, пропущено дублей: ${skip}`:`Загружено: ${cnt}`);
+    ev.target.value='';
+  };
+  rd.readAsText(f,'utf-8');
+}
+
+function openSettings(){
+  document.getElementById('sName').value=S.carName;
+  document.getElementById('sOdo').value=S.odometer||'';
+  renderIntEd();document.getElementById('sheetBack').classList.add('open');
+}
+function closeSettings(){document.getElementById('sheetBack').classList.remove('open')}
+function renderIntEd(){
+  document.getElementById('intEd').innerHTML=S.intervals.map((it,i)=>`<div class="erow"><div class="etop"><span>${esc(it.name)}</span><button class="bdel" onclick="S.intervals.splice(${i},1);renderIntEd()">✕</button></div><div class="r2"><div><span style="font-size:11px;color:var(--sub)">Интервал (км)</span><input type="text" inputmode="numeric" class="inp" id="iS_${i}" value="${it.interval}" style="font-size:14px;padding:8px 10px"></div><div><span style="font-size:11px;color:var(--sub)">Прошлая замена</span><input type="text" inputmode="numeric" class="inp" id="iL_${i}" value="${it.lastOdo||0}" style="font-size:14px;padding:8px 10px"></div></div></div>`).join('');
+}
+function addInt(){
+  const n=document.getElementById('nIntN').value.trim(),s=Math.round(num(document.getElementById('nIntS').value));
+  if(!n||s<=0){toast('Укажите узел и интервал');return;}
+  S.intervals.push({id:'int_'+Date.now(),name:n,interval:s,lastOdo:S.odometer||0,baseOdo:S.odometer||0});
+  document.getElementById('nIntN').value='';document.getElementById('nIntS').value='';renderIntEd();
+}
+function saveSettings(){
+  S.carName=document.getElementById('sName').value.trim()||'АвтоЖурнал';
+  const o=Math.round(num(document.getElementById('sOdo').value));
+  if(o>0)S.baseOdometer=o;
+  S.intervals.forEach((it,i)=>{
+    const a=document.getElementById('iS_'+i),b=document.getElementById('iL_'+i);
+    if(a)it.interval=Math.max(500,Math.round(num(a.value)));
+    if(b){const v=Math.round(num(b.value));it.baseOdo=v;it.lastOdo=v;}
+  });
+  syncDerivedState();saveS();refresh();closeSettings();toast('Настройки сохранены');
+}
+
+function refresh(){
+  document.getElementById('carTitle').textContent=S.carName;
+  document.getElementById('odoHeader').textContent=`Пробег: ${S.odometer.toLocaleString('ru-RU')} км • Дизель`;
+  document.getElementById('hintOdo').textContent=S.odometer>0?`тек: ${S.odometer}`:'';
+  if(!edId&&S.odometer>0)document.getElementById('inOdo').value=S.odometer;
+  if(!edId&&S.lastFuelPrice>0)document.getElementById('inP').value=S.lastFuelPrice.toFixed(2);
+  renderCats();computeKPIs();renderTO();renderStat();
+}
+
+(async()=>{
+  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+  document.getElementById('inDate').value=today();
+  const sv=await loadS();
+  if(sv){
+    S={...S,...sv};
+    if(S.baseOdometer===undefined)S.baseOdometer=S.odometer||0;
+    S.intervals.forEach(it=>{if(it.baseOdo===undefined)it.baseOdo=it.lastOdo||0});
+    syncDerivedState();
+  }
+  refresh();
+  if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+})();
+</script>
+</body>
+</html>
