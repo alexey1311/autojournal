@@ -256,7 +256,7 @@ let cat='fuel',flt='all',yrFlt='all',edId=null,kmAllMode=false,sumManual=false;
 function num(v){
   if(typeof v==='number')return isNaN(v)?0:Math.max(0,v);
   if(!v)return 0;
-  const c=String(v).replace(/[\s  ]/g,'').replace(/,/g,'.').replace(/[^0-9.]/g,'');
+  const c=String(v).replace(/[\s\u00A0\u202F]/g,'').replace(/,/g,'.').replace(/[^0-9.]/g,'');
   const p=c.split('.');
   const n=parseFloat(p.length>2?p[0]+'.'+p.slice(1).join(''):c);
   return isNaN(n)?0:Math.max(0,n);
@@ -554,7 +554,7 @@ function renderTO(){
       eta='📅 Прогноз замены: ~'+d.toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});
     }else if(rem<=0)eta='⚠️ Пора выполнить замену';
 
-    return '<div class="mitem"><div class="mtop"><span class="mtitle">'+esc(it.name)+'</span><span class="mrem" style="color:'+col+'">'+remTxt+'</span></div>'+(eta?'<div class="mdate" style="color:'+(rem<=0?'var(--red)':'var(--blue)')+'">'+eta+'</div>':'')+'<div class="ptrack"><div class="pfill" style="width:'+pct+'%;background:'+col+'"></div></div><div class="msub"><span>Замена на '+(it.lastOdo||0).toLocaleString('ru-RU')+' км (раз в '+it.interval.toLocaleString('ru-RU')+')</span><button type="button" class="breset" onclick="resetTO(''+it.id+'')">Обновить на '+cur.toLocaleString('ru-RU')+'</button></div></div>';
+    return '<div class="mitem"><div class="mtop"><span class="mtitle">'+esc(it.name)+'</span><span class="mrem" style="color:'+col+'">'+remTxt+'</span></div>'+(eta?'<div class="mdate" style="color:'+(rem<=0?'var(--red)':'var(--blue)')+'">'+eta+'</div>':'')+'<div class="ptrack"><div class="pfill" style="width:'+pct+'%;background:'+col+'"></div></div><div class="msub"><span>Замена на '+(it.lastOdo||0).toLocaleString('ru-RU')+' км (раз в '+it.interval.toLocaleString('ru-RU')+')</span><button type="button" class="breset" onclick="resetTO(\''+it.id+'\')">Обновить на '+cur.toLocaleString('ru-RU')+'</button></div></div>';
   }).join('');
 }
 
@@ -571,7 +571,7 @@ function renderStat(){
   const years=[...new Set(S.records.map(r=>r.date.slice(0,4)))].sort((a,b)=>b.localeCompare(a));
   if(yrFlt!=='all'&&!years.includes(yrFlt))yrFlt='all';
   const yrChips=[{id:'all',n:'За всё время'},...years.map(y=>({id:y,n:y+' год'}))];
-  document.getElementById('yearRow').innerHTML=yrChips.map(y=>'<button type="button" class="fchip '+(yrFlt===y.id?'active':'')+'" onclick="setYrFlt(''+y.id+'')">'+y.n+'</button>').join('');
+  document.getElementById('yearRow').innerHTML=yrChips.map(y=>'<button type="button" class="fchip '+(yrFlt===y.id?'active':'')+'" onclick="setYrFlt(\''+y.id+'\')">'+y.n+'</button>').join('');
 
   const scoped=yrFlt==='all'?S.records:S.records.filter(r=>r.date.startsWith(yrFlt));
   const tot=scoped.reduce((s,r)=>s+r.sum,0),den=tot>0?tot:1;
@@ -587,7 +587,7 @@ function renderStat(){
   }).join(''):'<div style="width:100%;text-align:center;color:var(--sub);font-size:12px;align-self:center">График появится после записей</div>';
 
   const fs=[{id:'all',n:'Все'},...CATS.map(c=>({id:c.id,n:c.i+' '+c.n}))];
-  document.getElementById('fRow').innerHTML=fs.map(f=>'<button type="button" class="fchip '+(flt===f.id?'active':'')+'" onclick="setFlt(''+f.id+'')">'+f.n+'</button>').join('');
+  document.getElementById('fRow').innerHTML=fs.map(f=>'<button type="button" class="fchip '+(flt===f.id?'active':'')+'" onclick="setFlt(\''+f.id+'\')">'+f.n+'</button>').join('');
 
   const segMap={};
   getFuelSegments(false).forEach(s=>{segMap[s.id]=s.cons});
@@ -599,17 +599,15 @@ function renderStat(){
     if(r.odo>0)sub.push(r.odo.toLocaleString('ru-RU')+' км');
     if(r.cat==='fuel'&&r.liters>0)sub.push(r.liters+' л × '+r.priceL+' ₽');
     const badge=r.cat==='fuel'&&segMap[r.id]?'<span class="hbadge">'+segMap[r.id].toFixed(1)+' л/100</span>':'';
-    return '<div class="hitem" onclick="editRec(''+r.id+'')"><div class="hleft"><div class="hico">'+c.i+'</div><div class="hinfo"><div class="htitle">'+c.n+badge+'</div><div class="hsub">'+sub.join(' • ')+'</div>'+(r.note?'<div class="hnote">'+esc(r.note)+'</div>':'')+'</div></div><div class="hright"><span class="hsum">'+r.sum.toFixed(0)+' ₽</span><button type="button" class="bdel" onclick="delRec(event,''+r.id+'')">✕</button></div></div>';
+    return '<div class="hitem" onclick="editRec(\''+r.id+'\')"><div class="hleft"><div class="hico">'+c.i+'</div><div class="hinfo"><div class="htitle">'+c.n+badge+'</div><div class="hsub">'+sub.join(' • ')+'</div>'+(r.note?'<div class="hnote">'+esc(r.note)+'</div>':'')+'</div></div><div class="hright"><span class="hsum">'+r.sum.toFixed(0)+' ₽</span><button type="button" class="bdel" onclick="delRec(event,\''+r.id+'\')">✕</button></div></div>';
   }).join('');
 }
 
 function exportCSV(){
   if(!S.records.length){toast('Нет записей');return;}
   const h=['Дата','Категория','Пробег (км)','Литры ДТ','Цена/л (руб)','Полный бак','Сумма (руб)','Заметка','Код ТО'];
-  const rows=S.records.map(r=>{const c=CATS.find(x=>x.id===r.cat);return[r.date,c?c.n:r.cat,r.odo||0,r.liters?String(r.liters).replace('.',','):'',r.priceL?String(r.priceL).replace('.',','):'',r.cat==='fuel'?(r.fullTank?'Да':'Нет'):'',r.sum.toFixed(2).replace('.',','),(r.note||'').replace(/[;
-]+/g,' '),r.serviceId||'']});
-  const csv='﻿'+[h,...rows].map(x=>x.join(';')).join('
-');
+  const rows=S.records.map(r=>{const c=CATS.find(x=>x.id===r.cat);return[r.date,c?c.n:r.cat,r.odo||0,r.liters?String(r.liters).replace('.',','):'',r.priceL?String(r.priceL).replace('.',','):'',r.cat==='fuel'?(r.fullTank?'Да':'Нет'):'',r.sum.toFixed(2).replace('.',','),(r.note||'').replace(/[;\r\n]+/g,' '),r.serviceId||'']});
+  const csv='\uFEFF'+[h,...rows].map(x=>x.join(';')).join('\n');
   const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),file=new File([blob],'autojournal.csv',{type:'text/csv'});
   if(navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file],title:'АвтоЖурнал'}).catch(()=>{});
   else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='autojournal.csv';a.click();}
@@ -619,8 +617,7 @@ function importCSV(ev){
   const f=ev.target.files[0];if(!f)return;
   const rd=new FileReader();
   rd.onload=e=>{
-    const ls=e.target.result.replace(/^﻿/,'').split(/?
-/).filter(Boolean);
+    const ls=e.target.result.replace(/^\uFEFF/,'').split(/\r?\n/).filter(Boolean);
     let cnt=0,skip=0;
     const existKeys=new Set(S.records.map(r=>r.date+'|'+r.cat+'|'+r.odo+'|'+r.sum.toFixed(2)));
     for(let i=1;i<ls.length;i++){
